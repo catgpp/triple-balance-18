@@ -1,0 +1,351 @@
+\documentclass[11pt,a4paper]{article}
+\usepackage[left=25mm,right=25mm,top=24mm,bottom=24mm,headheight=14pt,headsep=8mm]{geometry}
+\usepackage{amsmath,amssymb,amsthm,booktabs,color}
+\definecolor{ink}{rgb}{0.015,0.235,0.29}
+\definecolor{ruleink}{rgb}{0.24,0.47,0.48}
+\usepackage[colorlinks=true,linkcolor=ink,urlcolor=ink,citecolor=ink]{hyperref}
+\hypersetup{pdfauthor={Xianran Ba},pdftitle={Optimal triple balance in eighteen rankings of ten objects},pdfsubject={An exact minimum for the sum of squared errors of triple counts},pdfkeywords={perfect sequence covering arrays, rankings, permutations, exhaustive search}}
+\newcommand{\Q}{\mathcal Q}
+\newcommand{\emphhead}[1]{\par\medskip\noindent{\bfseries\color{ink}#1}\quad}
+\newcommand{\secpage}[2]{\newpage\noindent{\color{ruleink}\small\scshape #1}\par\vspace{2pt}\noindent{\Large\bfseries\color{ink}#2}\par\vspace{2pt}\noindent{\color{ruleink}\rule{\linewidth}{.5pt}}\par\medskip}
+\newcommand{\code}[1]{\texttt{\small #1}}
+\newcommand{\e}{\varepsilon}
+\newcommand{\R}{\mathcal R}
+\newcommand{\ind}{\mathbf 1}
+\newcommand{\median}{\operatorname{mid}}
+\newtheorem{lem}{Lemma}
+\newtheorem*{theorem}{Theorem}
+\pagestyle{myheadings}
+\markright{\normalfont\small\textsc{Eighteen rankings of ten objects}\hfill\textit{Computational draft}\quad}
+\raggedbottom
+\setlength{\parskip}{3pt}
+\setlength{\parindent}{1.15em}
+\setlength{\emergencystretch}{2em}
+\setlength{\abovedisplayskip}{6pt}
+\setlength{\belowdisplayskip}{6pt}
+\widowpenalty=9000
+\clubpenalty=9000
+\begin{document}
+\thispagestyle{plain}
+\noindent{\small\color{ink}\scshape Combinatorial design theory\hfill Working paper\quad 26 December 2026}\par
+\noindent{\color{ruleink}\rule{\linewidth}{.7pt}}
+\begin{center}
+{\LARGE\bfseries Optimal triple balance in eighteen\\[4pt]rankings of ten objects\par}
+\vspace{7pt}
+{\large Xianran Ba\par}
+{\small Zhejiang University of Technology, Hangzhou, China\par}
+{\footnotesize\href{https://orcid.org/0009-0003-0673-9519}{ORCID 0009-0003-0673-9519}\par}
+\end{center}
+\begin{abstract}
+Eighteen rankings would ideally realise each of the six orders of every triple three times. For ten objects we prove that the minimum sum of squared deviations from this target is exactly 24. We exhibit rankings attaining this value, with 696 of the 720 ordered counts exact. For the lower bound we encode a family of rankings as an integer flow on subsets. A matching argument reduces one difficult case to two successive insertions. An exhaustive computation then excludes all smaller errors, including arrays with unbalanced pairs.
+\end{abstract}
+\noindent{\small\textbf{Keywords}\quad Perfect sequence covering arrays, permutations, rank balance, exhaustive search.}
+
+\emphhead{The problem.}
+Let $A$ be a multiset of 18 permutations of $n$ distinct letters. For distinct $a,b,c$, let $N_A(abc)$ count the rows in which $a$ precedes $b$ and $b$ precedes $c$, with no requirement of adjacency. Put
+\[
+ E(A)=\sum_{a,b,c\ {\rm distinct}}(N_A(abc)-3)^2,\qquad
+ e_n=\min_A E(A).
+\]
+All six orders of each three-element set occur in the sum. We allow repeated rows. A family with zero error is a perfect sequence covering array $\mathrm{PSCA}(n,3,3)$.
+
+For ten letters, the smallest multiplicity of a perfect array is four, requiring 24 rows~\cite[Cor.~1.5]{tao}. What accuracy can we retain with six fewer rows? The loss $E$ measures the discrepancy at this fixed row budget. Every row contributes to exactly $\binom{10}{3}$ orders, so the mean of the 720 counts is three. Their population variance is precisely $E/720$.
+
+\begin{theorem}[Computer-assisted]
+For ten letters and eighteen rows, $e_{10}=24$.
+\end{theorem}
+\noindent
+The following rankings attain the minimum. Leading zeroes are letters.
+\begin{center}
+\small\ttfamily
+\begin{tabular}{@{}ccc@{}}
+0618423795&2538176094&7645208193\\
+0734218965&2963501874&7905812364\\
+0943817625&5418967302&8605324971\\
+1305967248&5437961802&8724305691\\
+1324697058&6738159420&8934520671\\
+1450276938&6924810573&9271850463
+\end{tabular}
+\end{center}
+\noindent
+Every pair splits $9$ to $9$. Among the 720 ordered triples, 12 occur twice, 696 occur three times and 12 occur four times. Thus $E=12+12=24$.
+
+\secpage{01\quad Reduction}{Which nine-letter families must be tested?}
+\noindent
+For an unordered triple $T$ let $E_T$ denote the contribution of its six orders. It is even since squares have the parity of their arguments and the six deviations sum to zero. Let $P(a,b)$ count rows with $a$ before $b$. We call a pair balanced if $P(a,b)=9$. A triple containing an unbalanced pair costs at least two.
+
+\begin{lem}\label{lemma:balance}
+If all pairs of $T$ are balanced, and two of its letters come last within $T$ in $6+i$ and $6+j$ rows, then
+\[
+ E_T=4\Q(i,j),\qquad\Q(i,j)=i^2+ij+j^2 .
+\]
+In particular a positive cost is at least four and cannot equal eight.
+\end{lem}
+\begin{proof}
+Counting row by row gives $N(abc)-N(cba)=P(a,b)+P(b,c)-18$. The two orders with a given middle letter therefore have equal counts. Write their three common deviations as $x_a,x_b,x_c$, indexed by the middle letter. They sum to zero. The deviation of the last-place count of $a$ from six is $x_b+x_c=-x_a$. Hence the cost is $2(i^2+j^2+(i+j)^2)$. Finally $\Q(i,j)\equiv(i-j)^2\bmod 3$.
+\end{proof}
+A triple of cost four has last-place counts $5,6,7$, which distinguish its minus, neutral and plus letters. These roles are preserved by reversal because last-place and first-place counts coincide under pair balance. Call any triple of positive cost exceptional. A nine-letter array of error at most eight has balanced pairs, since one unbalanced pair already costs at least $2\cdot7$. Section 04 checks that there is no perfect nine-letter family. Consequently $e_9\ge4$.
+
+\emphhead{Balanced arrays with $E<24$.}
+Their error is at most 20. Write $w_x=\sum_{T\ni x} E_T$. Deleting letter $x$ leaves all surviving counts unchanged, so
+\[
+ E(A-x)=E(A)-w_x,\qquad \sum_x E(A-x)=7E(A).
+\]
+For $E(A)\le16$ some deletion has error at most $11.2$, hence at most 8. For $E(A)=20$ the same conclusion holds if any $w_x\ge12$.
+
+\begin{lem}\label{lemma:match}
+In the remaining balanced case with $E(A)=20$, there are letters $X,Y$ such that $E(A-X)=12$ and $E(A-X-Y)=4$.
+\end{lem}
+\begin{proof}
+All $w_x\le8$, so Lemma~\ref{lemma:balance} forces five triples of cost four, each letter in at most two. Make a vertex for each of the five triples. Each letter used twice gives an edge between its two triples. There are at least $15-10=5$ edges counting multiplicity, and maximum degree at most three.
+
+If there were no two disjoint edges, their underlying distinct pairs would form a star or lie in a triangle. Indeed, given edges $ab,ac$, an edge missing $a$ must be $bc$, after which all edges lie on these three vertices. A star allows at most three edges with multiplicity, and a triangle at most $\lfloor9/2\rfloor=4$. Thus two disjoint edges exist. Deleting the corresponding letters removes two exceptional triples at each step.
+\end{proof}
+
+\secpage{02\quad The boundary case}{Allowing an unbalanced pair}
+\noindent
+Pair balance cannot be assumed when testing error 20. For instance, the eight triples through an unbalanced pair might cost two each, leaving four units for a triple outside the pair. We next show that this is essentially the only configuration that needs attention.
+
+\begin{lem}\label{lemma:skew}
+If $E(A)<24$ and some pair is unbalanced, there is a unique such pair $X,Y$ and $s=P(X,Y)-9$ equals $1$ or $-1$. There is a unique exceptional triple outside the eight triples containing $X,Y$. It avoids both letters and costs four. Of the eight triples containing $X,Y$, either all cost two, or one costs four and the other seven cost two.
+\end{lem}
+\begin{proof}
+Two different pairs occur in at least fifteen distinct triples, forcing error at least 30. For the unique pair $X,Y$, the three order deviations in which $X$ precedes $Y$ sum to $s$ and the other three sum to $-s$. As the entries are integers, each triple through the pair costs at least $2|s|$. Hence $|s|=1$.
+
+At most six units of error remain outside these eight triples. All their pairs are balanced, so Lemma~\ref{lemma:balance} permits at most one further exception, of cost four. Deleting either endpoint leaves a nine-letter array, which has error at least four. The further exception must therefore survive both deletions. At most two extra units remain for the eight triples through the pair, proving the claim by parity.
+\end{proof}
+
+\emphhead{Four possible local patterns.}
+Start from $A-X$ and restore $X$. For $Z\ne X,Y$ let $u$ and $v$ be the deviations from six of the last-place counts of $Y$ and $Z$ in the new triple. In the order
+\[
+ (XYZ,\ XZY,\ ZXY,\ YXZ,\ YZX,\ ZYX)
+\]
+the six deviations from three are
+\begin{equation}\label{eq:vector}
+ (s-u,\ -v,\ u+v,\ u+v-s,\ -v,\ -u).
+\end{equation}
+Indeed the three pair totals for $XY,XZ,YZ$ are $9+s,9,9$, the two last-place totals are $6+u,6+v$, and the six entries sum to 18 before centring. These six equations determine the counts. Squaring and summing gives
+\[
+ 2+4\Q(u,v)-4su-2sv.
+\]
+Since $-u$ and $-v$ occur as coordinates, a sum of squares at most four forces $|u|,|v|\le2$. Substitution on this small square gives exactly
+\[
+\begin{array}{c|c}
+ \text{cost}&(u,v)\\ \hline
+ 2 &(0,0),\ (s,0)\\
+ 4 &(0,s),\ (s,-s).
+\end{array}
+\]
+The search chooses the old endpoint $Y$ from the six letters outside the old exceptional triple and tries both signs of $s$. For error 22 it also selects the unique $Z$ with cost four and one of the two patterns in that row. The cost-two choices for other letters remain free. Section 06 reports the resulting checks.
+
+\secpage{03\quad Exact insertion}{Recording prefixes instead of entire rankings}
+\noindent
+Let $V$ be a set of letters. Reading a row from left to right traces a path from $\varnothing$ to $V$ in the lattice of subsets. For $i\notin S$ write $m_i(S)$ for the number of rows that use the edge $S\to S\cup\{i\}$. Call this collection a \emph{prefix flow}, a scaled subset-transition graph as in~\cite[Sec.~3]{knudsen}. It has value 18, with equal inflow and outflow at each internal vertex. Conversely every nonnegative integral flow of this form gives 18 rows. Follow positive edges to the terminal vertex, subtract one unit on the path, and repeat. There are no cycles.
+
+A single flow can admit different path decompositions. They agree on every triple count because
+\begin{equation}\label{eq:triples}
+ N(abc)=\sum_{S:\ a\in S,\ c\notin S}m_b(S).
+\end{equation}
+Inserting a new letter into only one chosen decomposition can miss possibilities. The following test allows every decomposition.
+
+\begin{lem}\label{lemma:flow}
+An insertion of $X$ into a flow $m$ is specified by integers $0\le q_i(S)\le m_i(S)$, the numbers of copies of each old edge traversed after $X$. Such a specification is feasible exactly when, for every $S\subseteq V$,
+\begin{equation}\label{eq:capacity}
+ B(S)=18\ind_{\{S=V\}}+
+ \sum_{i\notin S}q_i(S)-\sum_{i\in S}q_i(S\setminus\{i\})\ \ge0 .
+\end{equation}
+\end{lem}
+\begin{proof}
+The extended lattice has two layers distinguished by whether $X$ has appeared. The old edges before $X$ carry $m-q$, and those after $X$ carry $q$. Conservation in the second layer forces the connecting edge at $S$ to carry $B(S)$, including the terminal demand of 18. Conversely, these connecting edges also balance the first layer since $m$ already satisfies conservation. Decomposing the extended flow gives the desired rows.
+\end{proof}
+
+\emphhead{What an insertion costs.}
+The new pair count $P(X,i)$ is $\sum_S q_i(S)$. For balanced insertions this sum equals nine at every centre $i$. Set
+\[
+ d_i(j)=\sum_{S:\ j\in S}q_i(S)-6 .
+\]
+This is the deviation of the last-place count of $i$ in $\{X,i,j\}$. For balanced arrays the added error is therefore
+\begin{equation}\label{eq:price}
+ 4\sum_{\{i,j\}\subset V}\Q\bigl(d_i(j),d_j(i)\bigr).
+\end{equation}
+For Lemma~\ref{lemma:skew} only the centre $Y$ has a different pair total, namely $9+s$. We use $u=d_Y(Z)$ and $v=d_Z(Y)$ in~\eqref{eq:vector} instead of using~\eqref{eq:price} for those eight triples.
+
+\emphhead{Repeated edges.}
+Each centre has 18 predecessor sets with multiplicity. Within a block of $m$ equal sets, selecting its first $k$ copies represents every choice of multiplicity $k$. The order within a block has no effect on~\eqref{eq:capacity} or the deviations.
+
+\secpage{04\quad Enumeration}{Perfect flows on seven and eight letters}
+\noindent
+We give sufficient detail to specify the search independently of its faster filters. The local comparison tables build on Yuster~\cite[Lemma~3.1]{yuster} and Tao~\cite[Secs.~4--5]{tao}. We use the usual multiset convention for perfect sequence covering arrays~\cite{gentle}. All enumerations allow repeated rows.
+
+\emphhead{Local tables.}
+For a centre $i$, list its 18 predecessor sets with multiplicity as binary rows on the other $n-1$ letters. In a perfect array each column has nine ones and each two columns intersect in six rows. Conversely, once these tables assemble into a flow,~\eqref{eq:triples} gives every order count as $9-6=3$.
+
+Build one column at a time. In each block of identical old rows try every number of ones in the new column, placing them first in the block. Rows in such a block are interchangeable. Check the column weight and every intersection. To quotient by column permutations, sort columns by the histogram of row weights among their ones, try all ties and minimise the sorted row list. The numbers of table types at widths one through seven are respectively $1,1,4,11,26,48,64$.
+
+\emphhead{Assembling centres.}
+Rank means the number of predecessors, starting at zero. Relabel centres in order of their table types, allowing ties. Join two sorted half-lists of types whose rank histograms sum to 18 at each rank. A centre's columns with identical histograms of ranks among their ones form a type with a prescribed multiplicity. Assign these types to letters using the following necessary identities.
+
+Write $r_x$ for the rank of $x$ in a row, $C_{i,x}(r)$ for the number of rows at centre $i$ at rank $r$ containing $x$ earlier, and $D_{i,xy}(r)$ for the number containing both $x,y$ earlier. Counting the unique letter at rank $r$ gives
+\begin{align*}
+ \sum_{i\ne x}C_{i,x}(r)&=\#\{r_x<r\},\\
+ \sum_{i\ne x,y}D_{i,xy}(r)&=\sum_{t<r}\big(C_{x,y}(t)+C_{y,x}(t)\big).
+\end{align*}
+For the second identity, classify each row by the later of $x,y$. Try attainable joint histograms of distinct columns within the chosen types. In rows where $x$ precedes $y$, the number with $r_x\ge r$ cannot exceed the number with $r_y>r$. Use this test in both directions.
+
+\emphhead{Exact recovery.}
+Within types, all actual column assignments must still be tried. Name the letters in succession. At each centre store the multiset of ranks and predecessor sets restricted to named letters. Construct transitions by visiting every injection of columns, retaining the union of continuations when two projections agree. The signed flow imbalances must sum to zero in each class of vertices with the same rank and restriction to named letters, away from the terminals. Test a fixed linear combination of these sums modulo $2^{64}$. A collision can retain extra choices but cannot remove a genuine flow. At full depth check each vertex over the integers.
+
+\begin{center}\small
+\begin{tabular}{rrrrr}
+\toprule
+Letters & Profiles & Type assignments & Profiles with flows & Flow records\\
+\midrule
+7 & 145,481 & 66,113,685 & 62,986 & 4,096,249\\
+8 & 802,014 & 44,285,952 & 8,263 & 120,379\\
+\bottomrule
+\end{tabular}
+\end{center}
+\noindent
+Exact balanced insertion into the perfect eight-letter list gives no perfect nine-letter flow. This also checks the nine-letter nonexistence result of Tao~\cite[Thm.~1.4]{tao}.
+
+\secpage{05\quad Deleting distinguished letters}{Building the extension catalogues}
+\noindent
+Two flows are equivalent here if one is obtained from the other by a common permutation of the letters and, optionally, simultaneous reversal of the rows. Reversing a row replaces the predecessor set of a letter by its complement among the other letters. This acts on flows without choosing a decomposition. Both operations preserve extendability.
+
+\emphhead{One exception.}
+For any flow with exactly one exceptional triple of cost four, delete its minus letter. The result is perfect. Inserting the letter back creates one old-centre deviation of $+1$ at the plus centre against the neutral column, all others being zero. This procedure on seven letters gives 6,307,300 eight-letter records. The three roles are distinguished, so order their letters first. Sort the remaining letters by their invariant rank and marked-predecessor histograms, try all ties in both orientations, and minimise the relabelled edge data. This gives 1,685,061 eight-letter flow classes of error four.
+
+\emphhead{Nine letters at error four or eight.}
+A nine-letter family at these errors is balanced. If a deletion makes it perfect, exact insertion into the perfect eight-letter list covers it. This gives 103,512 records at error four and 489,124 at error eight. The latter have two intersecting exceptional triples. Zhang~\cite[Secs.~3 and 6.1]{zhang} uses a quadratic energy and reports a nine-letter error-four example.
+
+For two disjoint exceptional triples delete their two minus letters. The resulting seven-letter family is perfect. Consider two separate minus insertions into this same flow. Their old supports, each consisting of the plus and neutral letters, must be disjoint. At any centre, suppose a block of $m$ identical old edges has $a,b$ copies selected in the two respective insertions. Its contribution to their common count is in
+\[
+ [\max(0,a+b-m),\,\min(a,b)].
+\]
+Summing both endpoints over the blocks must give an interval containing six, since the triple of the two new letters and this centre is ordinary. Of 13,840,617 pairs with disjoint supports, 137,614 pass this test. Retain both participants of each passing pair, removing repeated choices on the same base. On the resulting 155,030 records redo the second insertion exactly, requiring a minus letter and disjointness. This gives 28,778 nine-letter records.
+
+\emphhead{The required part of error twelve.}
+Lemma~\ref{lemma:match} leaves a nine-letter family with three exceptional triples of cost four, one letter belonging to exactly two of them. Deleting that letter leaves error four. Thus the eight-letter catalogue above, followed by every balanced insertion of cost eight, suffices. Of its 1,685,061 classes, 86,430 extend in this way, giving 562,635 records. We make no claim here to enumerate other nine-letter families of error twelve.
+
+\begin{center}\small
+\begin{tabular}{llrr}
+\toprule
+Error & Exceptional triples on nine letters & Records & Flow classes\\
+\midrule
+4 & One & 103,512 & 1,716\\
+8 & Two disjoint & 28,778 & 4,703\\
+8 & Two intersecting & 489,124 & 19,014\\
+12 & Three, some letter in exactly two & 562,635 & 255,888\\
+\bottomrule
+\end{tabular}
+\end{center}
+\noindent
+For several triples try every order of the triples, name marked letters by first occurrence in role order, and continue as above. Each class represents one pattern of edge multiplicities up to symmetry. A flow may have many path decompositions.
+
+\secpage{06\quad Finite checks}{The last insertion}
+\noindent
+We now test whether the catalogue entries can occur after deleting one letter from a ten-letter array of error below 24. The search works with all permutations of the row segments consistent with a flow, by Lemma~\ref{lemma:flow}.
+
+\emphhead{Balanced pairs.}
+For each old centre enumerate all weight-nine choices of its 18 edges, using initial segments for identical edges. The available budget in units of four is $K=(20-E_{\rm old})/4$. The exact cost is the sum in~\eqref{eq:price} divided by four. For a single fixed deviation $a$ the least possible pair cost is
+\[
+ \min_{b\in\mathbb Z}\Q(a,b)
+ =\min_{b\in\mathbb Z}\bigl((b+a/2)^2+3a^2/4\bigr)
+ =\left\lceil3a^2/4\right\rceil .
+\]
+This permits a deviation of magnitude two alongside a unit deviation when $K=4$. For example, $\Q(2,-1)=3$, leaving one unit for a different triple. Discarding these combinations would invalidate the search.
+
+Assign one centre at a time. Charge pairs with both centres assigned exactly once. For a tentative choice at another centre, add its exact costs to assigned centres and the individual minima to still free centres. When testing two tentative choices together, replace their two minima on the shared pair with its single exact cost. All other terms in the combined bound concern distinct pairs. At a vertex with a single incoming and a single outgoing edge type, the selected incoming multiplicity cannot exceed the selected outgoing multiplicity. Check these implications early and all inequalities~\eqref{eq:capacity} at the end.
+
+\begin{center}\small
+\begin{tabular}{rrrrr}
+\toprule
+Old error & Input classes & $K$ & Final capacity tests & Extensions\\
+\midrule
+4 & 1,716 & 4 & 1,573 & 0\\
+8 & 23,717 & 3 & 306 & 0\\
+12 (required part) & 255,888 & 2 & 486 & 0\\
+\bottomrule
+\end{tabular}
+\end{center}
+For the last row we also searched all 562,635 records before class reduction. This led to 1,008 final tests and again no extension.
+
+\emphhead{One unbalanced pair.}
+For each of the 1,716 flows of error four, there are $6\cdot2$ choices of endpoint and sign for error 20. For error 22 there are an additional $8\cdot2$ choices of the distinguished third letter and its cost-four pattern. A locally feasible branch has at least one admissible choice at each centre. At $Y$ test masks of weight $9+s$. At all other centres the weight is nine. Each new triple avoiding $Y$ must be perfect.
+\begin{center}\small
+\begin{tabular}{rrrrr}
+\toprule
+Target & Branches & Locally feasible & After one round & After two rounds\\
+\midrule
+20 & 20,592 & 96 & 0 & 0\\
+22 & 329,472 & 13,436 & 11,484 & 0\\
+\bottomrule
+\end{tabular}
+\end{center}
+For a fixed branch take the admissible choices at each centre as its domain. The rounds use only vertices crossed by one row. A chosen incoming edge and an unchosen outgoing edge cannot coexist there by~\eqref{eq:capacity}. Mark such a vertex on each candidate demanding either event. A mark present in every remaining candidate at one centre rules out any candidate bearing it elsewhere. Apply these deletions simultaneously. An empty domain proves impossibility. The full test~\eqref{eq:capacity} independently gives zero extensions.
+
+\secpage{07\quad Verification}{Evidence for the lower bound}
+\noindent
+\textit{Conclusion of the proof.}
+If a pair is unbalanced, Lemma~\ref{lemma:skew} puts the array in the last table of Section 06, which has no feasible branch. If all pairs are balanced, Section 01 supplies a deletion of error at most eight or the two deletions of Lemma~\ref{lemma:match}. Sections 04 and 05 cover the resulting flows. The first table of Section 06 excludes every such last insertion. Together with the displayed construction, this proves the stated computational bounds.\hfill$\square$
+
+\emphhead{Checks on the bases.}
+A second seven-letter calculation enumerated the labelled local tables consistent with each type assignment. Assign a fixed potential to each subset, zero at both terminals. Every conserved flow has zero total potential difference along its edges. Splitting the centres into two groups and matching opposite sums modulo $2^{64}$ gives an upper bound including all collisions. This bound equals the count of 4,096,249 distinct valid records verified directly, profile by profile.
+
+There is also a count check for eight letters. For an ordered profile of local table types with multiplicities $b_i$, its list represents $n!/\prod_i b_i!$ assignments of types to named centres. Each assignment has the same number of flows by relabelling. Weighting the lists in this way counts labelled flows even in the presence of symmetries. Perfect insertion of a fixed eighth letter into the seven-letter bases and direct enumeration both give 1,810,710,720 labelled flows. Deleting that fixed letter uniquely recovers the earlier flow and all selected multiplicities.
+
+\emphhead{Independent implementations.}
+A second implementation checked the complete two-insertion search from the 1,685,061 eight-letter classes. It reproduced the 86,430 extendable classes, the 562,635 nine-letter records and the 1,008 unsuccessful final tests. Separate programs checked the two smaller balanced branches and the branch with an unbalanced pair. The latter was checked both by full flow inequalities and by the two-round rule.
+
+\emphhead{Reproduction and scope.}
+The \href{https://github.com/catgpp/triple-balance-18}{project repository} (\code{github.com/catgpp/triple-balance-18}) contains the reproduction archive with source, catalogues and logs. Run \code{python reproduce.py} for the last insertions, or add \code{--full} to rebuild the catalogues. The lower bound relies on exhaustive computations. This investigation has not been externally reviewed, and the programs establishing the lower bound have not been formally verified. The upper bound can be checked directly by counting subsequences, independently of these programs.
+
+\emphhead{Scope of the Lean verification.}
+The eight Lean 4.36.0 files in the repository check the displayed witness, local count identities, and the reduction of a hypothetical counterexample. In particular, \code{Ranking.nine\_kind} proves that deleting one letter gives error zero, four, eight, or twelve with a further deletion to four. The proof uses a separate counting argument for the last case. The file \code{TenReduction.lean} also checks reconstruction by insertion. Its theorem \code{Ranking.optimum\_if\_exhausted} takes an explicit hypothesis, \code{Ranking.Exhaustion}, excluding every such extension below 24. The catalogue coverage, pruning and exhaustive exclusion remain outside the formal proof.
+
+\emphhead{What remains open.}
+We determine the minimum of the sum of squared errors for this row budget. The classification of all minimising families, and the maximum possible number of exactly covered orders without a restriction on the error, are separate questions.
+
+\secpage{08\quad The construction}{Checking a minimiser directly}
+\noindent
+Read the three columns on the first page from top to bottom. For each three-element set, keep its three letters in the order of the row and discard the rest. The only sets whose counts differ from three are listed below. The heading uses $a<b<c$ for the three letters of a set.
+\begin{center}\small
+\begin{tabular}{lrrrrrrr}
+\toprule
+Set & $abc$ & $acb$ & $bac$ & $bca$ & $cab$ & $cba$ & $E_T$\\
+\midrule
+012 &3&2&4&2&4&3&4\\
+029 &4&2&3&2&3&4&4\\
+249 &3&2&4&2&4&3&4\\
+259 &2&4&3&4&3&2&4\\
+269 &4&2&3&2&3&4&4\\
+679 &2&3&4&3&4&2&4\\
+\bottomrule
+\end{tabular}
+\end{center}
+
+The two letters 2 and 9 each occur in five of these sets. Deleting either leaves a nine-letter family of error four. This observation also explains how we found the example. We revisited the 1,716 representatives of error four and allowed five extra units of four in a balanced insertion. The representative on line 31 of \code{baseline/class4.txt} admits the displayed solution after adding letter 9, with a suitable decomposition of its flow.
+
+\emphhead{Multiplicity of examples.}
+In this search 36 inputs yielded a total of 48 records. Direct counting verifies all 48. They represent 24 distinct prefix flows up to relabelling and simultaneous reversal. To compare them, colour each letter by the numbers of times it plays the minus, neutral and plus roles. For both orientations try every relabelling that sorts these colours, including all orders within colour classes. Compare the full edge multiplicities. The resulting minimum keys distinguish the 24 classes. These are examples from one branch, with no assertion that this list exhausts the minimisers.
+
+\emphhead{AI assistance.}
+The human contributor chose the research direction and the successive error thresholds. OpenAI Codex and its agents developed reductions, wrote and ran the search and verification programs, and drafted this manuscript. DeepSeek explored an earlier low-error case. The checks are computational and belong to the same research effort.
+
+\begingroup\small
+\begin{thebibliography}{9}
+\setlength{\itemsep}{2pt}
+\bibitem{gentle} A.~R. Gentle and I.~M. Wanless.
+On perfect sequence covering arrays. Preprint, 2022.
+\href{https://arxiv.org/abs/2202.01960}{arXiv 2202.01960}.
+\bibitem{tao} K. Tao.
+A linear bound and four exact values for perfect sequence covering arrays of strength three. Preprint, version 1.0.0, 2026.
+\href{https://doi.org/10.5281/zenodo.25581771}{doi 10.5281/zenodo.25581771}.
+\bibitem{zhang} A. Zhang.
+Perfect sequence covering arrays from permutation groups, projective cross-ratios, and finite-geometric constructions. Preprint, version 1.1.0, 2026.
+\href{https://doi.org/10.5281/zenodo.25632535}{doi 10.5281/zenodo.25632535}.
+\bibitem{knudsen} M.~B.~T. Knudsen and M. Thorup. The entropy of backwards analysis. Preprint, 2017. \href{https://arxiv.org/abs/1704.04509}{arXiv 1704.04509}.
+\bibitem{yuster} R. Yuster. Perfect sequence covering arrays. Preprint, 2020. \href{https://arxiv.org/abs/2002.08914}{arXiv 2002.08914}.
+\end{thebibliography}
+\endgroup
+\end{document}

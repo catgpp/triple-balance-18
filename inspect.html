@@ -1,0 +1,157 @@
+<!doctype html>
+<html lang="zh-CN">
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'unsafe-inline'; style-src 'unsafe-inline'">
+<title>十八行排列核验 · Checking the eighteen rankings</title>
+<style>
+:root{color-scheme:light dark;--fg:light-dark(#112e35,#e1efee);--bg:light-dark(#fbfcfa,#102022);--surface:light-dark(#fff,#16282b);--dim:light-dark(#4a6166,#acbec2);--ink:light-dark(#006760,#82e2cf);--line:light-dark(#d3dfdf,#385054);--soft:light-dark(#def4ec,#214741);--warm:light-dark(#9b4a15,#ffbe8f);--warmbg:light-dark(#fcebd9,#4a3528)}
+*{box-sizing:border-box}
+body{background:var(--bg);color:var(--fg);margin:0;font:15px/1.55 system-ui,"Microsoft YaHei",sans-serif}
+main{max-width:1100px;margin:auto;padding:clamp(14px,4vw,48px)}
+section,header{min-width:0}
+section{padding:20px 0 0}
+h1,h2,p{margin:0}h1{font-size:clamp(23px,3.8vw,35px);font-weight:650;letter-spacing:-.02em;line-height:1.25;margin:17px 0 10px}
+h2{font-size:17px;font-weight:600}
+.num,.table,select,.perm{font-variant-numeric:tabular-nums}
+.eyebrow,footer,.explain{font-size:14px;color:var(--dim)}
+.eyebrow{letter-spacing:.08em;text-transform:uppercase;font-size:12px;font-weight:600;color:var(--ink)}
+.flex{display:flex;align-items:center;justify-content:space-between;gap:10px;flex-wrap:wrap}
+header{border-bottom:1px solid var(--line);padding-bottom:22px}
+.total{color:var(--ink);font-size:21px}
+.contents{display:grid;grid-template-columns:1fr 1.17fr;gap:clamp(22px,4vw,54px);margin-top:5px}
+button,select{font:inherit;color:var(--fg);border:1px solid var(--line);border-radius:8px;background-color:var(--surface);padding:7px 12px}
+button:hover,select:hover{border-color:var(--ink)}
+select{display:block;width:100%;margin:10px 0 14px;font-weight:500}
+button:focus-visible,select:focus-visible{outline:3px solid var(--ink);outline-offset:2px}
+#language{font-size:13px;padding:5px 11px}
+.table{width:100%;border-collapse:collapse;margin-top:10px;font-size:14px}
+th,td{padding:12px 3px;border-bottom:1px solid var(--line);text-align:right}
+th{font-size:13px;font-weight:500;color:var(--dim)}th:first-child,td:first-child{text-align:left}td:first-child{white-space:nowrap;font-weight:600;letter-spacing:.03em}
+td:last-child{font-size:13px;text-align:right}
+td.err{font-weight:600;color:var(--warm)}
+td.ok{color:var(--dim)}
+#details{font-size:14px;color:var(--ink);margin-top:15px}
+.explain{margin:8px 0 14px}
+#rankings{display:grid;row-gap:2px}
+.perm{display:grid;grid-template-columns:1.8em repeat(10,minmax(14px,1fr)) 3em;gap:3px;align-items:center;text-align:center;min-height:27px;font-size:15px}
+.perm>span:first-child{color:var(--dim);font-size:12px;text-align:left}
+.perm>span:last-child{font-weight:600;font-size:14px;letter-spacing:.05em}
+.perm>.hit{border-radius:4px;background:var(--soft);color:var(--ink);font-weight:650}
+.perm>.odd{background:var(--warmbg);color:var(--warm)}
+.perm>.unbalanced{color:var(--warm)}
+#footnote{padding:17px 0;border-top:1px solid var(--line);margin-top:24px}
+#exceptional{font-size:14px;line-height:1.65;color:var(--dim);max-width:62em}
+#message{font-size:15px;margin-bottom:6px;font-weight:550}
+#summary{margin-top:3px}
+@media(max-width:800px){.contents{grid-template-columns:1fr;gap:5px}.perm{min-height:29px}}
+@media(max-width:440px){.table{font-size:13px}td,th{padding:9px 1px}td:last-child{font-size:12px}.perm{font-size:14px;gap:2px}h2{font-size:16px}.total{font-size:18px}}
+@media(pointer:coarse){button,select{min-height:44px;font-size:16px}}
+</style>
+<main>
+<header>
+<div class="flex"><div class="eyebrow" id="category"></div><button id="language" type="button">English</button></div>
+<div class="flex"><h1 id="title"></h1><strong class="num total" id="score"></strong></div>
+<p id="summary" class="num"></p>
+</header>
+<div class="contents">
+<section>
+<h2><label for="triple" id="choice"></label></h2>
+<select id="triple" class="form-select"></select>
+<p id="explain" class="explain"></p>
+<table class="table table-sm">
+<thead><tr><th id="order" scope="col"></th><th id="count" scope="col"></th><th id="cost" scope="col"></th><th id="lines" scope="col"></th></tr></thead>
+<tbody id="counts"></tbody>
+</table>
+<div id="details" aria-live="polite"></div>
+</section>
+<section>
+<h2 id="rowsTitle"></h2>
+<p class="explain" id="legend"></p>
+<div id="rankings"></div>
+</section>
+</div>
+<footer id="footnote"><p id="message"></p><p id="exceptional"></p></footer>
+<noscript>请启用 JavaScript 查看核验结果。 JavaScript is required for the local calculations.</noscript>
+</main>
+<script id="data" type="application/json">["0618423795","0734218965","0943817625","1305967248","1324697058","1450276938","2538176094","2963501874","5418967302","5437961802","6738159420","6924810573","7645208193","7905812364","8605324971","8724305691","8934520671","9271850463"]</script>
+<script>
+"use strict";
+const el=id=>document.getElementById(id);
+const rows=JSON.parse(el("data").textContent);
+const labels="0123456789";
+if(rows.length!==18||rows.some(r=>[...r].sort().join("")!==labels))throw Error("Invalid input");
+const triples=[];
+for(let a=0;a<8;a++)for(let b=a+1;b<9;b++)for(let c=b+1;c<10;c++){
+  const key=[a,b,c].join("");
+  const orders=[[a,b,c],[a,c,b],[b,a,c],[b,c,a],[c,a,b],[c,b,a]].map(t=>t.join(""));
+  const indices=new Map(orders.map(s=>[s,[]]));
+  const seen=rows.map((row,i)=>{
+    const t=[...row].filter(x=>key.includes(x)).join("");
+    indices.get(t).push(i+1);return t;
+  });
+  const loss=[...indices.values()].reduce((acc,x)=>acc+(x.length-3)**2,0);
+  triples.push({key,indices,seen,loss});
+}
+const total=triples.reduce((a,x)=>a+x.loss,0);
+const odd=triples.filter(x=>x.loss);
+const equal=triples.filter(x=>!x.loss);
+let zh=true;
+const lang=(cn,en)=>zh?cn:en;
+function add(parent,name,label,cls=""){
+  const node=document.createElement(name);node.className=cls;
+  node.textContent=label;parent.appendChild(node);return node;
+}
+function show(){
+  const obj=triples.find(t=>t.key===el("triple").value);
+  const table=el("counts"),ranks=el("rankings");
+  table.replaceChildren();ranks.replaceChildren();
+  for(const [order,numbers] of obj.indices){
+    const tr=add(table,"tr","");
+    add(tr,"td",[...order].join(" → "));
+    add(tr,"td",numbers.length);
+    add(tr,"td",(numbers.length-3)**2,numbers.length===3?"ok":"err");
+    add(tr,"td",numbers.join(", "));
+  }
+  rows.forEach((row,i)=>{
+    const line=add(ranks,"div","","perm");
+    add(line,"span",String(i+1).padStart(2,"0"));
+    const different=obj.indices.get(obj.seen[i]).length!==3;
+    for(const x of row)add(line,"span",x,obj.key.includes(x)?(different?"hit odd":"hit"):"");
+    add(line,"span",obj.seen[i],different?"unbalanced":"");
+  });
+  el("details").textContent=lang("本组的六个次序共出现 18 次，贡献 "+obj.loss+" 分误差。","18 occurrences across six orders. Group error "+obj.loss+".");
+}
+function render(){
+  document.documentElement.lang=zh?"zh-CN":"en";
+  const choice=el("triple");
+  const key=choice.value||odd[0].key;
+  const text={
+    language:lang("English","中文"),category:lang("排列设计　/　最优构造核验","Ranking design  /  Optimal construction"),
+    title:lang("十八行排列的误差从哪里来？","Where does the error come from?"),
+    score:"E = "+total,
+    summary:lang("120 组三人中，"+equal.length+" 组的六种次序都恰好各出现 3 次。其余 "+odd.length+" 组各贡献 4 分误差。",equal.length+" of 120 triples have each order exactly three times. Each of the remaining "+odd.length+" triples contributes four."),
+    choice:lang("选一组三个人","Choose a triple"),explain:lang("每种次序的目标都是 3 次。实际次数与 3 的差，平方后计入总误差。","The target is three occurrences per order. Square each difference from three and add the six results."),
+    order:lang("先后次序","Order"),count:lang("次数","Count"),cost:lang("平方误差","Error"),lines:lang("出现行号","Rows"),
+    rowsTitle:lang("原始排列与所选三人的次序","Rankings and relative orders"),
+    legend:lang("行号与原始数据一致。末列是三人的先后次序，无需相邻。橙色表示该次序出现次数偏离 3 次。","Rows follow the JSON file. The final column gives the relative order, even when separated. Orange marks orders with counts other than three."),
+    message:lang("这 18 行给出了误差 "+total+" 的构造。最优性的计算证明见论文第 2 至 8 页。","These rows attain error "+total+". The lower bound is proved separately on pages 2–8 of the paper."),
+    exceptional:lang("有误差的三人组　","Exceptional triples   ")+odd.map(x=>x.key).join("  ·  ")
+  };
+  for(const [id,s] of Object.entries(text))el(id).textContent=s;
+  choice.replaceChildren();
+  for(const group of [odd,equal]){
+    const opt=document.createElement("optgroup");
+    opt.label=group===odd?lang("有误差","Exceptional"):lang("完全平衡","Balanced");
+    for(const t of group)opt.appendChild(new Option([...t.key].join("  ·  ")+lang("　　误差 ","    E = ")+t.loss,t.key));
+    choice.appendChild(opt);
+  }
+  choice.value=key;show();
+}
+el("triple").addEventListener("change",show);
+el("language").addEventListener("click",()=>{zh=!zh;render()});
+render();
+</script>
+</html>
+
+

@@ -1,0 +1,30 @@
+cff-version: 1.2.0
+message: "Please cite the research draft in preferred-citation when discussing its results. Cite this repository separately when reusing the accompanying software."
+type: software
+title: "Reproduction code for Optimal triple balance in eighteen rankings of ten objects"
+version: "1.0"
+license: MIT
+repository-code: "https://github.com/catgpp/triple-balance-18"
+authors:
+  - family-names: "Ba"
+    given-names: "Xianran"
+    orcid: "https://orcid.org/0009-0003-0673-9519"
+    affiliation: "Zhejiang University of Technology"
+keywords:
+  - "perfect sequence covering arrays"
+  - "permutations"
+  - "rank balance"
+  - "exhaustive search"
+preferred-citation:
+  type: unpublished
+  title: "Optimal triple balance in eighteen rankings of ten objects"
+  authors:
+    - family-names: "Ba"
+      given-names: "Xianran"
+      orcid: "https://orcid.org/0009-0003-0673-9519"
+      affiliation: "Zhejiang University of Technology"
+  year: 2026
+  version: "1.0"
+  url: "https://github.com/catgpp/triple-balance-18"
+  notes: "AI-assisted research draft, version 1.0, dated 26 December 2026. No external peer review."
+
