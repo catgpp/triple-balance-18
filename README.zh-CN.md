@@ -2,7 +2,7 @@
 
 **巴贤燃（Xianran Ba）** · 浙江工业大学 · [ORCID](https://orcid.org/0009-0003-0673-9519)
 
-[Zenodo 预印本 v1.0 · 10.5281/zenodo.25660655](https://doi.org/10.5281/zenodo.25660655) · 2026 年 12 月 26 日
+[Zenodo · 10.5281/zenodo.25660655](https://doi.org/10.5281/zenodo.25660655) · [Hexagon · 2612.08492v1](https://hexagonmath.org/2612.08492v1) · 2026 年 12 月 26 日
 
 [英文论文](paper.pdf) · [English](README.md) · [18 行排列](witness24.json) · [离线核验页](inspect.html) · [完整复现包](reproduction.zip) · [使用许可](RIGHTS.md)
 
