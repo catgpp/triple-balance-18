@@ -25,6 +25,7 @@ preferred-citation:
       affiliation: "Zhejiang University of Technology"
   year: 2026
   version: "1.0"
-  url: "https://github.com/catgpp/triple-balance-18"
-  notes: "AI-assisted research draft, version 1.0, dated 26 December 2026. No external peer review."
+  doi: "10.5281/zenodo.25660655"
+  url: "https://doi.org/10.5281/zenodo.25660655"
+  notes: "Zenodo preprint, version 1.0, published 26 December 2026. AI-assisted research. No external peer review."
 

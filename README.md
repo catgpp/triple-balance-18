@@ -2,7 +2,9 @@
 
 **Xianran Ba** · Zhejiang University of Technology, Hangzhou, China · [ORCID 0009-0003-0673-9519](https://orcid.org/0009-0003-0673-9519)
 
-Working paper v1.0 · 26 December 2026 · AI-assisted research · No external peer review
+Preprint v1.0 · 26 December 2026 · AI-assisted research · No external peer review
+
+[Zenodo · 10.5281/zenodo.25660655](https://doi.org/10.5281/zenodo.25660655)
 
 [Paper](paper.pdf) · [中文导读](README.zh-CN.md) · [LaTeX](paper.tex) · [Reproduction archive](reproduction.zip) · [BibTeX](CITATION.bib) · [Rights](RIGHTS.md)
 
